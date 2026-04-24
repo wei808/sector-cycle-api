@@ -23,7 +23,7 @@
  * GET /api/files - 获取所有可用文件列表
  */
 
-const GITHUB_RAW_URL = env.GITHUB_RAW_URL || "https://raw.githubusercontent.com/wei808/sector-cycle-system/main";
+let GITHUB_RAW_URL = "https://raw.githubusercontent.com/wei808/sector-cycle-system/main";
 
 // 文件路径映射
 const FILE_PATHS = {
@@ -195,7 +195,11 @@ function addCorsHeaders(response) {
 }
 
 // 主处理器
-async function handleRequest(request) {
+async function handleRequest(request, env) {
+  // 设置 GitHub URL
+  if (env && env.GITHUB_RAW_URL) {
+    GITHUB_RAW_URL = env.GITHUB_RAW_URL;
+  }
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/|\/$/g, '');
   
@@ -381,5 +385,5 @@ async function handleRequest(request) {
 }
 
 addEventListener('fetch', event => {
-  event.respondWith(handleRequest(event.request));
+  event.respondWith(handleRequest(event.request, env));
 });
